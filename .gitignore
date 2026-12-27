@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.blend1
+__pycache__/
+.venv/
+models/clay-nib/run.log
+models/clay-nib/done
