@@ -92,6 +92,11 @@ export class PondScene extends Phaser.Scene {
   remove(a: Actor) { const e = this.more.get(a); if (!e) return; e.shadow?.destroy(); e.water?.destroy(); for (const w of [...a.worn]) { this.takeOff(w); w.y = clamp(a.y, GROUND_TOP, GROUND_BOTTOM); w.lift = 80; this.more.get(w)!.falling = true; } this.takeOff(a); a.destroy(); this.more.delete(a); this.actors = this.actors.filter(o => o !== a); }
   /** Keep at most `max` of something; the oldest says goodbye. Ones already leaving do not count. */
   private thin(list: Actor[], max: number, how = 'leave') { const here = list.filter(a => !a.held && a.reaction !== how); for (let i = 0; i < here.length - max; i++) here[i].play(how); }
+  /** Make room for one more piece of food. Things that keep are counted apart, and the ones she cannot see go first. */
+  private tidyFood(id: string) {
+    const keeps = !!defs.get(id)?.keeps, v = this.view, out = (a: Actor) => a.x < v.left || a.x > v.left + v.width ? 0 : 1, food = this.actors.filter(a => a.def.kind === 'food' && !!a.def.keeps === keeps);
+    this.thin(keeps ? food.sort((a, b) => out(a) - out(b)) : food, keeps ? 12 : 8);
+  }
   of(id: string) { return this.actors.filter(a => a.def.id === id); }
   free(a: Actor) { const e = this.more.get(a); return !!e && !a.held && !e.falling && !e.walk && !this.wonders.marching(a); }
   arrow(left: boolean) { return left ? this.left : this.of('arrow').find(a => a !== this.left)!; }
@@ -135,7 +140,7 @@ export class PondScene extends Phaser.Scene {
   ripple(x: number, y: number) { if (waterDepth(x, y) > 1.02) return; const im = atlasImage(this, 'x/ring', [100, 40]).setPosition(x, y).setDepth(120); this.rings.push({ im, t: 0 }); if (this.rings.length > 24) this.rings.shift()!.im.destroy(); }
   /** Something small falls from a height to the ground. */
   fall(id: string, x: number, y: number, groundY: number) {
-    this.thin(this.actors.filter(a => a.def.kind === 'food'), 8);
+    this.tidyFood(id);
     const a = this.spawn(id, { id, x: clamp(x, 40, WORLD.w - 40), y: clamp(groundY, GROUND_TOP, GROUND_BOTTOM) }); a.lift = Math.max(0, a.y - y); this.more.get(a)!.falling = true; a.update(0); return a;
   }
 
@@ -168,7 +173,7 @@ export class PondScene extends Phaser.Scene {
   private near(a: Actor, x: number, y: number, r: number, ok: (o: Actor) => boolean) { let best: Actor | undefined, d = r; for (const o of this.actors) if (o !== a && !o.dead && ok(o)) { const [ox, oy] = o.centre, k = Math.hypot(ox - x, oy - y); if (k < d) { d = k; best = o; } } return best; }
   private grab(from: Actor, x: number, y: number): Drag {
     let a = from;
-    if (from.def.gives) { from.nudge('sq', -.12); this.play('leaf'); this.thin(this.actors.filter(o => o.def.kind === 'food'), 8); a = this.spawn(from.def.gives, { id: from.def.gives, x, y }); a.play('arrive'); }
+    if (from.def.gives) { from.nudge('sq', -.12); this.play('leaf'); this.tidyFood(from.def.gives); a = this.spawn(from.def.gives, { id: from.def.gives, x, y }); a.play('arrive'); }
     if (a.wornBy) { a.wornBy.nudge('sq', .12); this.takeOff(a); }
     const e = this.more.get(a)!; e.falling = false; e.walk = undefined; a.held = true; a.lean = 0;
     if (this.resting(a)) a.setMood({ form: 'whole' });
@@ -260,7 +265,7 @@ export class PondScene extends Phaser.Scene {
       if (d.shy && a.wet && this.free(a) && !a.busy && a.quiet > 5 && !this.resting(a) && !a.worn.length) { a.setMood({ form: d.shy }); this.ripple(a.x, a.y); a.play('plop'); }
       if (this.resting(a) && !a.wet) a.setMood({ form: 'whole' });
     }
-    if (d.kind === 'food' && !a.held && !e.falling) { if (a.age > 28 && a.reaction !== 'leave') a.play('leave'); else if (a.age > 2.4 && !e.dropY) { e.dropY = 1; this.invite(a); } }
+    if (d.kind === 'food' && !d.keeps && !a.held && !e.falling) { if (a.age > 28 && a.reaction !== 'leave') a.play('leave'); else if (a.age > 2.4 && !e.dropY) { e.dropY = 1; this.invite(a); } }
     if (d.id === 'nib' && !a.held && !e.walk && !this.wonders.marching(a)) this.follow(a, e, dt);
     a.root.setDepth(d.kind === 'arrow' ? 7000 : a.held ? d.id === 'firefly' ? 6650 : 5000 : a.home.depth !== undefined && a.x === a.home.x ? a.home.depth : p !== undefined ? a.home.depth ?? -50 : d.kind === 'flyer' ? d.id === 'firefly' ? 6600 : 4000 : d.kind === 'bubble' ? 4500 : d.flat ? 130 + a.y * .01 : a.y);
     a.update(dt);

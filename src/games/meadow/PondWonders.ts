@@ -81,7 +81,6 @@ export class PondWonders {
   landed(a: Actor, on?: Actor) {
     const s = this.s, wet = waterDepth(a.x, a.y) < 1;
     if (a.def.id === 'bucket' && wet && a.mood.fill !== 'water') { a.setMood({ fill: 'water' }); s.play('splash', 1.2); s.fx('drop', 10, a.x, a.y - 40); }
-    if (a.def.id === 'seed' && !wet) this.later(.5, () => { if (a.dead || a.held || Math.abs(a.lift) > 2) return; const { x, y } = a; s.remove(a); s.sprout(x, y); });
     if (on?.def.id === 'boat') this.later(1.2, () => { if (this.riders(on).length && on.reaction !== 'boatTrip') on.play('boatTrip'); });
   }
   /** Somebody has just put something on. */

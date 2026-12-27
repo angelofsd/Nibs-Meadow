@@ -44,6 +44,8 @@ export interface ActorDef {
   draggable?: boolean;
   /** Dragging from this pulls out a new one of these. */
   gives?: string;
+  /** Food that waits where it lies: nobody wanders over to eat it, and it does not tidy itself away. */
+  keeps?: boolean;
   /** Creature extras. */
   slots?: Partial<Record<Slot, Perch>>;
   mouth?: [number, number];

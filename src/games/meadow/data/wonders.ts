@@ -19,7 +19,7 @@ const thought: ActorDef = { id: 'thought', kind: 'prop', view: [150, 160], scale
   want('hat', solid('M75 22L104 88Q75 100 46 88Z', T.blue, { w: 4.5, soft: 5, in: line('M60 58L92 66M52 78L99 86', '#ffd95e', 9) }) + solid(E(75, 24, 8), T.rose, { w: 3.5, soft: 2 })),
 ] };
 
-const seed = item('seed', 'food', [70, 80], [35, 70], solid('M35 8Q66 38 54 62Q35 78 16 62Q4 38 35 8Z', T.straw, { w: 4.5, soft: 5, in: line('M35 14V68M24 28Q16 46 24 66M46 28Q54 46 46 66', '#86602f', 4, .5) }) + eyes(28, 42, 46, 3.4) + curve(35, 52, 4), { effect: 'seedy' });
+const seed = item('seed', 'food', [70, 80], [35, 70], solid('M35 8Q66 38 54 62Q35 78 16 62Q4 38 35 8Z', T.straw, { w: 4.5, soft: 5, in: line('M35 14V68M24 28Q16 46 24 66M46 28Q54 46 46 66', '#86602f', 4, .5) }) + eyes(28, 42, 46, 3.4) + curve(35, 52, 4), { effect: 'seedy', keeps: true });
 
 const clod = (x: number, y: number, r: number) => fill(E(x, y, r, r * .6), '#7a4b34', .8);
 const shoot = (k: number) => line(`M150 118Q${146 - k * 2} ${118 - k * 26} 150 ${118 - k * 44}`, '#4c9a4c', 6 + k * 2);
