@@ -1,0 +1,9 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#c6ecf2;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game,#game canvas{position:fixed;inset:0;display:block;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#c6ecf2 0 58%,#8fd8c4 58%);transition:opacity .6s;z-index:5;pointer-events:none}
+#loading.done{opacity:0}#loading img{width:min(34vh,40vw);animation:bob 1s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes bob{from{transform:scale(1.06,.94)}to{transform:scale(.96,1.05) translateY(-8%)}}
+.toybox-ring{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));width:72px;height:72px;border-radius:50%;pointer-events:none;opacity:min(1,calc(var(--k,0)*8));background:conic-gradient(#fff calc(var(--k,0)*1turn),#ffffff55 0);-webkit-mask:radial-gradient(#0000 24px,#000 25px);mask:radial-gradient(#0000 24px,#000 25px)}
+.toybox-menu{position:fixed;inset:0;display:grid;place-items:center;background:#23514a88;z-index:6}.toybox-menu[hidden]{display:none}
+.toybox-menu>div{display:flex;gap:28px;padding:32px;border-radius:40px;background:#fffaf0}
+.toybox-menu button{width:112px;height:112px;border:0;border-radius:32px;background:#d8f3e6;color:#23514a;cursor:pointer}.toybox-menu button:focus-visible{outline:5px solid #6550a3}.toybox-menu svg{width:64px;height:64px}

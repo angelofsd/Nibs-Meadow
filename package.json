@@ -1,0 +1,23 @@
+{
+  "name": "nibs-meadow",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "icons": "node --experimental-strip-types scripts/icons.mjs",
+    "tablet": "npm run build && vite preview --host --port 5191 --strictPort"
+  },
+  "dependencies": {
+    "phaser": "^4.3.0",
+    "zzfx": "^1.4.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
