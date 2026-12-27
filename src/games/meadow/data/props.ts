@@ -22,14 +22,17 @@ const cloudShape = 'M52 112C22 112 14 84 38 74C32 46 70 34 84 52C96 22 146 24 15
 const cloud = prop('cloud', [210, 130], [110, 112], [108, 76, 80], [
   p('c', [110, 112], solid(cloudShape, T.white, { soft: 10, in: line('M52 60q14-14 26 0M112 44q16-14 28 2M150 74q12-10 22 2M66 100q12-8 22 0', '#c3d3ee', 4, .6) })), p('zz', [104, 82], sleepy(88, 120, 80, 8) + curve(104, 92, 7), { when: ['eyes', 'open'] }), p('face', [104, 82], happy(88, 120, 82, 8) + laugh(104, 88, 9) + cheeks(76, 132, 92, 11), { when: ['eyes', 'happy'] }),
 ], ['cloudRain', 'cloudPuff'], { look: { eyes: 'open' }, secret: { every: 3, play: 'rainbow' }, idle: { sq: [.02, .2], x: [10, .04], y: [4, .1] } });
+const wool = ['#8a7690', '#6b5670', '#4d3c55', '#33263b'] as Parameters<typeof solid>[1];
+/** Two soft leaf-shaped ears, sticking out sideways from a head this wide. */
+const sheepEars = (x: number, y: number, rx: number, k: number) => [-1, 1].map(d => { const a = x + d * rx * .72, e = (l: number, h: number) => `M${a} ${y - h * .55 * k}Q${a + d * l * .6 * k} ${y - h * k} ${a + d * l * k} ${y + h * .15 * k}Q${a + d * l * .55 * k} ${y + h * k} ${a} ${y + h * .55 * k}Z`; return solid(e(29, 12), wool, { w: 4 * k ** .5, soft: 2 }) + fill(e(21, 6), '#f0a9b8'); }).join('');
 const sheepCloud = prop('sheepCloud', [210, 160], [110, 132], [108, 90, 80], [
   p('legs', [110, 118], line('M78 112v24M100 114v24M130 114v24M150 112v24', '#5c4a5e', 8), { rest: { sy: 0 }, sy: { sheep: 1 } }),
   p('c', [110, 112], solid(cloudShape, T.white, { soft: 10 })),
-  p('head', [60, 84], solid(E(52, 86, 23, 25), ['#8a7690', '#6b5670', '#4d3c55', '#33263b'], { w: 4.5, soft: 4 }) + solid('M76 74q18-6 20 6q-8 10-20 4Z', ['#8a7690', '#6b5670', '#4d3c55', '#33263b'], { w: 4, soft: 2 }) + fill(E(44, 82, 6.5), '#fff') + fill(E(61, 82, 6.5), '#fff') + fill(E(43, 83, 3.4), '#2f1730') + fill(E(60, 83, 3.4), '#2f1730') + line('M46 98q6 5 12 0', '#e9b9c8', 3.5) + solid(puffy(56, 62, 15, 9, 6), T.white, { w: 3.5, soft: 2 }), { rest: { sx: 0, sy: 0 }, sx: { sheep: 1 }, sy: { sheep: 1 } }),
+  p('head', [60, 84], sheepEars(52, 80, 23, 1) + solid(E(52, 86, 23, 25), ['#8a7690', '#6b5670', '#4d3c55', '#33263b'], { w: 4.5, soft: 4 }) + fill(E(44, 82, 6.5), '#fff') + fill(E(61, 82, 6.5), '#fff') + fill(E(43, 83, 3.4), '#2f1730') + fill(E(60, 83, 3.4), '#2f1730') + line('M46 98q6 5 12 0', '#e9b9c8', 3.5) + solid(puffy(56, 62, 15, 9, 6), T.white, { w: 3.5, soft: 2 }), { rest: { sx: 0, sy: 0 }, sx: { sheep: 1 }, sy: { sheep: 1 } }),
 ], ['baa', 'baaHop'], { idle: { sq: [.02, .2], x: [8, .04, 1], y: [4, .1, 2] } });
 const hillSheep = prop('hillSheep', [120, 100], [60, 88], [60, 55, 50], [
   p('legs', [60, 84], line('M42 66v20M56 68v20M72 68v20M84 66v20', '#4d3c55', 6)), p('w', [60, 70], solid(puffy(64, 50, 34, 24, 11), T.white, { w: 4, soft: 5 })),
-  p('head', [36, 50], solid(E(28, 48, 13, 15), ['#8a7690', '#6b5670', '#4d3c55', '#33263b'], { w: 3.5, soft: 2 }) + fill(E(24, 45, 2.6), '#fff') + fill(E(33, 45, 2.6), '#fff'), { r: { head: 1 } }),
+  p('head', [36, 50], sheepEars(28, 44, 13, .62) + solid(E(28, 48, 13, 15), ['#8a7690', '#6b5670', '#4d3c55', '#33263b'], { w: 3.5, soft: 2 }) + fill(E(24, 45, 2.6), '#fff') + fill(E(33, 45, 2.6), '#fff'), { r: { head: 1 } }),
 ], ['baaHop'], { idle: { head: [9, .12] } });
 const balloon = prop('balloon', [160, 230], [80, 215], [80, 90, 76], [
   p('b', [80, 215], line('M58 132L66 178M102 132L94 178', '#8a6a4a', 3.5) + solid('M80 16C124 16 146 48 142 80C138 112 112 130 100 142H60C48 130 22 112 18 80C14 48 36 16 80 16Z', T.red, { soft: 10, in: fill('M80 16C56 40 54 110 66 142H94C106 110 104 40 80 16Z', '#ffe7b0', .95) + fill('M18 80Q10 40 42 24Q24 60 44 132Z', '#8ecdf5', .9) + fill('M142 80Q150 40 118 24Q136 60 116 132Z', '#8ecdf5', .9) }) + solid('M62 176H98L94 206H66Z', T.wood, { w: 4, soft: 3, in: line('M62 188H98', '#6b4433', 2.5, .5) })),

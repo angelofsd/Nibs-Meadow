@@ -3,7 +3,7 @@ import type { Voice } from '../../../toybox/voice';
 // The one place that decides what everything sounds like.
 // To use a recorded sound, put the file in public/sounds/ and swap the numbers for its path:
 //   giggle: { takes: ['./sounds/giggle-1.mp3', './sounds/giggle-2.mp3'], volume: 0.5 },
-// Everything else uses made-up voices for animals (toybox/voice.ts) and the rest are ZzFX placeholders: volume, randomness, pitch, attack, hold, release, shape, curve, slide, slide change,
+// Everything else uses made-up voices (toybox/voice.ts) or ZzFX numbers: volume, randomness, pitch, attack, hold, release, shape, curve, slide, slide change,
 // jump, jump time, repeat, noise, wobble, crush, echo, hold volume, decay, tremolo, filter (minus = softer).
 type Calls = Voice['calls'];
 type Throat = Omit<Voice, 'calls'>;
@@ -16,7 +16,7 @@ const frog: Throat = { throat: 'saw', mouth: [[[520, 920], 150, 1], [[1400, 1750
 const nib: Throat = { throat: 'tri', mouth: [[[560, 1050, 720], 280, 1], [[1500, 2200, 1700], 420, .7]], breath: .04, soft: .02 };
 const boffle: Throat = { throat: 'saw', mouth: [[[850, 1750], 320, 1], [[2500, 3200], 420, .45]], soft: .015 }, purr: Throat = { throat: 'saw', mouth: [[[620], 200, 1], [[1450], 300, .7]], rough: [25, .92], breath: .15, soft: .08 };
 const mew: Throat = { throat: 'saw', mouth: [[[420, 950, 560], 170, 1], [[2300, 1600, 1050], 260, .8], [[3300], 420, .3]], soft: .03 };
-const chick: Throat = { throat: 'sine', soft: .008 }, bird: Throat = { throat: 'sine', soft: .006 };
+const chick: Throat = { throat: 'sine', soft: .008 };
 const snail: Throat = { throat: 'sine', breath: .45, mouth: [[[500, 1500], 260, 1], [[1300, 2500], 340, .6]] };
 const snuffle: Throat = { throat: 'air', mouth: [[[800, 1500], 260, 1], [[2200, 2900], 420, .6]], soft: .015 };
 const tiny: Throat = { throat: 'tri', mouth: [[[2600, 3400], 700, 1]], soft: .01 };
@@ -61,17 +61,17 @@ export const sounds: SoundManifest = {
   'straw.snore': { takes: say({ ...purr, throat: 'air' }, [[0, .8, [100]]], [[0, .7, [100]]]), volume: 0.45 },
   baa: { takes: recorded('baa', 4), volume: .42 },
   turtle: { takes: recorded('turtle', 4), volume: 0.6 },
-  dragon: { takes: recorded('dragon', 2), volume: .6, lift: .7 },
+  dragon: { takes: recorded('dragon', 4), volume: .85, lift: .7 },
   snuffle: { takes: say(snuffle, [[0, .07, [1]], [.1, .06, [1], .8], [.19, .06, [1]], [.27, .1, [1], .7]], [[0, .06, [1]], [.09, .06, [1]], [.2, .12, [1]]]), volume: .34 },
   chitter: { takes: recorded('chitter', 4), volume: .5 },
   mouse: { takes: recorded('mouse', 4), volume: .3 },
   hoot: { takes: recorded('hoot', 4), volume: .36, lift: .5 },
   squeak: { takes: say(tiny, [[0, .13, [1100, 1500, 1250]]]), volume: .24, jitter: .1 },
-  birdsong: { takes: say(bird, [[0, .07, [3100, 4100]], [.1, .07, [4000, 3000]], [.2, .05, [3500, 3900]], [.27, .05, [3500, 3900]], [.34, .05, [3500, 3900]], [.44, .16, [4100, 2700]]], [[0, .14, [2600, 3500, 3100]], [.2, .14, [2600, 3500, 3100]], [.42, .24, [3300, 2500, 2900]]], [[0, .05, [3900, 3100]], [.08, .05, [3900, 3100]], [.16, .05, [3900, 3100]], [.24, .05, [3900, 3100]], [.34, .2, [2800, 3900]]]), volume: .16 },
-  cricket: { takes: say({ throat: 'sine', rough: [48, 1], soft: .02 }, [[0, .13, [4300]], [.19, .13, [4300]], [.38, .16, [4300]]], [[0, .12, [4500]], [.17, .12, [4500]]]), volume: .15 },
-  buzz: { takes: recorded('buzz', 1), volume: 0.6 },
-  whirr: { takes: recorded('whirr', 1), volume: .7 },
-  flutter: { takes: recorded('flutter', 3), volume: .65 },
+  birdsong: { takes: recorded('birdsong', 4), volume: .3 },
+  cricket: { takes: recorded('cricket', 4), volume: .3 },
+  buzz: { takes: recorded('buzz', 4), volume: .5, lift: .35 },
+  whirr: { takes: recorded('whirr', 4), volume: .7 },
+  flutter: { takes: recorded('flutter', 4), volume: .65 },
   sing: { takes: say(singer, [[0, .4, [392]]]), volume: .4, jitter: 0 },
   bear: { takes: say(straw, [[0, .3, [330, 420, 360]]]), volume: .34 },
   // laughing, yawning and so on for things that are not animals (the sun, flowers)
@@ -85,7 +85,7 @@ export const sounds: SoundManifest = {
   hint: { takes: [{ throat: 'air', mouth: [[[900, 1300], 400, 1]], calls: [[0, .12, [1]], [.16, .12, [1]]], soft: .03 }], volume: .14 },
   sky: { takes: say({ throat: 'air', mouth: [[[600, 1100, 700], 300, 1]], soft: .1 }, [[0, .5, [1]]], [[0, .4, [1]]]), volume: .24 },
   grass: { takes: say({ throat: 'air', mouth: [[[2400, 3200], 900, 1], [[1100], 500, .5]], soft: .01 }, [[0, .06, [1]], [.08, .09, [1], .7]], [[0, .08, [1]], [.1, .06, [1], .6]]), volume: .26, jitter: .15 },
-  crunch: { takes: say({ throat: 'air', mouth: [[[1800, 1200], 600, 1], [[3400], 900, .5]], rough: [55, .8] }, [[0, .12, [1]], [.13, .1, [1], .7]]), volume: .34, jitter: .12 },
+  crunch: { takes: recorded('crunch', 4), volume: .5, jitter: .12 },
   land: { takes: [{ modes: [[640, .03, .9], [420, .04, .8], [190, .05, .6]], snap: [1100, .015, .6] }], volume: .45 },
   knock: { takes: [{ modes: [[560, .035, 1], [910, .025, .6], [1480, .015, .35]], snap: [2400, .006, .6] }], volume: .5 },
   drum: { takes: [{ modes: [[230, .13, 1], [368, .09, .8], [490, .07, .7], [742, .05, .5], [1010, .03, .3]], drop: [1.5, .02], snap: [2600, .02, 1] }], volume: .75, jitter: 0 },
@@ -94,7 +94,7 @@ export const sounds: SoundManifest = {
   wind: { takes: say({ throat: 'air', mouth: [[[500, 1100, 600, 900, 500], 220, 1]], soft: .4 }, [[0, 2, [1]]]), volume: .3 },
   propeller: { takes: say({ throat: 'air', mouth: [[[600, 1400, 1400, 700], 350, 1]], rough: [19, .9], soft: .15 }, [[0, 2, [1]]]), volume: .34 },
   plop: { takes: [[1, 0, 400, .005, .03, .12, 0, 1, 9, 0, 0, 0, 0, 0, 0, 0, 0, .8]], volume: .38, jitter: .15 },
-  splash: { takes: [[1, 0, 300, .01, .06, .32, 4, 1.4, -.4, 0, 0, 0, 0, .6, 0, 0, 0, .5, .08, 0, -1800], [1, 0, 380, .01, .08, .36, 4, 1.4, -.6, 0, 0, 0, 0, .6, 0, 0, 0, .5, .08, 0, -1600]], volume: .42 },
+  splash: { takes: recorded('splash', 4), volume: .95 },
   pop: { takes: [[1, 0, 340, .004, .02, .08, 0, 1, 12]], volume: .42, jitter: .1 },
   burst: { takes: [[1, 0, 700, .002, .01, .07, 0, 1, 18], [1, 0, 850, .002, .01, .07, 0, 1, 18]], volume: 0.26, jitter: .15 },
   poof: { takes: [[1, 0, 200, .03, .06, .25, 4, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, .5, .05, 0, -900]], volume: .35 },

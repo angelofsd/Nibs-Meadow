@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import './style.css';
 import { PondScene } from './games/meadow/PondScene';
+import { keepFresh } from './toybox/updates';
+
+keepFresh();
 
 const game = new Phaser.Game({
   type: Phaser.WEBGL, parent: 'game', width: innerWidth, height: innerHeight, backgroundColor: '#c6ecf2', scene: PondScene, banner: false, disableContextMenu: true,
