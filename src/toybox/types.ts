@@ -18,6 +18,10 @@ export interface PartDef {
   blink?: boolean;
 }
 
+/** Where something can be worn. Hats stack; the other places hold one thing each. */
+export type Slot = 'head' | 'face' | 'neck' | 'back';
+export interface Perch { joint: string; x: number; y: number; scale?: number }
+
 export interface ActorDef {
   id: string;
   kind: 'creature' | 'prop' | 'food' | 'hat' | 'flyer' | 'bubble' | 'arrow';
@@ -41,13 +45,17 @@ export interface ActorDef {
   /** Dragging from this pulls out a new one of these. */
   gives?: string;
   /** Creature extras. */
-  hat?: { joint: string; x: number; y: number; scale?: number };
+  slots?: Partial<Record<Slot, Perch>>;
   mouth?: [number, number];
   onEat?: string; onMeet?: string; onSplash?: string; onHat?: string; onLift?: string;
   /** Form shown while resting unnoticed in the water. */
   shy?: string;
   /** What eating this does. */
   effect?: string;
+  /** Things to wear: where they go, how much room they take in a stack of hats, and what the wearer does when tapped. */
+  wear?: Slot; tall?: number; power?: string;
+  /** Its own version of shared sounds: laughing, cheering, talking, yawning. */
+  voices?: Record<string, string>;
   /** Pitch multiplier for its sounds. */
   voice?: number;
   shadow?: number;

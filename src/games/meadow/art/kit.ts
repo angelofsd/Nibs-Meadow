@@ -45,3 +45,12 @@ export const puffy = (x: number, y: number, rx: number, ry: number, bumps: numbe
 };
 export const star = (x: number, y: number, r: number, k = .52, pts = 5) => { let d = ''; const p = (i: number, q: number) => { const a = i * Math.PI / pts - Math.PI / 2; return `${x + r * q * Math.cos(a)} ${y + r * q * Math.sin(a)}`; }; for (let i = 0; i < pts * 2; i += 2) d += `${i ? 'L' : 'M'}${p(i - .16, .94)}Q${p(i, 1.06)} ${p(i + .16, .94)}L${p(i + 1, k)}`; return d + 'Z'; };
 export const pad = (x: number, y: number, rx: number, ry: number) => `M${x + rx * .12} ${y - ry * .1}L${x + rx * .5} ${y - ry * .88}A${rx} ${ry} 0 1 1 ${x + rx * .05} ${y - ry}Z`;
+
+/** Scattered leaves for the inside of a bush or treetop: lighter towards the light, darker below. */
+export const leafy = (x: number, y: number, rx: number, ry: number, k: number, light: string, dark: string) => Array.from({ length: k }, (_, i) => {
+  const a = i * 2.39996, q = Math.sqrt((i + .5) / k) * .96, px = x + rx * q * Math.cos(a), py = y + ry * q * Math.sin(a), up = py < y - ry * .1 || (px < x && py < y + ry * .2), r = (a * 57) % 70 - 35;
+  return `<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${r.toFixed(0)})" d="M-11 0Q0 -10 11 0Q0 10 -11 0Z" fill="${up ? light : dark}" opacity="${up ? .6 : .3}"/>`;
+}).join('');
+/** Overlapping feathers. */
+export const feathers = (x: number, y: number, cols: number, rows: number, w: number, c: string) => { let d = ''; for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) d += `M${x + i * w + (r % 2) * w / 2} ${y + r * w * .7}q${w / 2} ${w * .62} ${w} 0`; return line(d, c, 3, .45); };
+export const specks = (all: [number, number, number][], c: string, op = .5) => all.map(([x, y, r]) => fill(E(x, y, r, r * .8), c, op)).join('');

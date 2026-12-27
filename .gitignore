@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 models/clay-nib/run.log
 models/clay-nib/done
+.netlify/

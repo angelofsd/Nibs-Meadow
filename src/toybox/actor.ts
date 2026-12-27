@@ -32,10 +32,12 @@ export class Actor {
   /** Lasting looks that survive a reaction. */
   mood: Record<string, string> = {};
   root: Phaser.GameObjects.Container;
-  wearing?: Actor; wornBy?: Actor; age = 0; quiet = 0; taps = 0; dead = false; data: Record<string, number> = {};
+  worn: Actor[] = []; wornBy?: Actor; age = 0; quiet = 0; taps = 0; dead = false; data: Record<string, number> = {};
   private nodes: Node[] = []; private joints = new Map<string, Node>();
   private c: Drive = {}; private bag: string[] = []; private last = ''; private seq = 0; private blinkAt = 1 + Math.random() * 4;
   private now?: { def: ReactionDef; t: number; cue: number; name: string; next?: string };
+  /** Channels held steady until told otherwise (an open cave, a lit lantern). */
+  hold: Drive = {}; private holding: Drive = {};
   private extra: Drive = {}; private seed = Math.random() * 10;
 
   constructor(public host: Host, public def: ActorDef, at: Placed) {
@@ -87,6 +89,7 @@ export class Actor {
     this.age += dt; this.quiet += dt;
     const c: Drive = {}, t = this.age, idle = this.def.idle;
     if (idle) for (const n in idle) { const [a, hz, ph = 0] = idle[n]; c[n] = a * Math.sin(t * hz * TAU + ph + this.seed); }
+    for (const n in this.hold) { this.holding[n] = (this.holding[n] ?? 0) + (this.hold[n] - (this.holding[n] ?? 0)) * Math.min(1, dt * 4); c[n] = (c[n] ?? 0) + this.holding[n]; }
     const r = this.now;
     if (r) {
       r.t += dt; const { move, shake, look, cues } = r.def;
@@ -102,7 +105,7 @@ export class Actor {
       if (look) for (const [at, l] of look) if (r.t >= at) Object.assign(this.look, l);
       while (cues && r.cue < cues.length && r.t >= cues[r.cue][0]) {
         const q = cues[r.cue++];
-        if (q[1] === 'sound') this.host.sound(q[2], (q[3] ?? 1) * (this.def.voice ?? 1) * (this.home.note ?? 1) / Math.sqrt(this.grow));
+        if (q[1] === 'sound') this.host.sound(this.def.voices?.[q[2]] ?? q[2], (q[3] ?? 1) * (this.def.voices?.[q[2]] ? 1 : this.def.voice ?? 1) * (this.home.note ?? 1) / Math.sqrt(this.grow));
         else if (q[1] === 'fx') { const [x, y] = this.at(this.def.hit.x + (q[4] ?? 0), this.def.hit.y + (q[5] ?? 0)); this.host.fx(q[2], q[3], x, y); }
         else this.host.event(q[2], this);
       }
@@ -138,8 +141,8 @@ export class Actor {
   }
   /** Where a joint is right now, for things that ride along (a hat on a nodding head). */
   anchor(joint: string, x: number, y: number) {
-    const j = this.joints.get(joint)!, m = (j.obj as Phaser.GameObjects.Container).getWorldTransformMatrix();
-    const p = m.transformPoint(x - j.def.pivot[0], y - j.def.pivot[1]); return { x: p.x, y: p.y, r: m.rotationNormalized ?? m.rotation };
+    const j = this.joints.get(joint)!, m = (j.obj as Phaser.GameObjects.Container).getWorldTransformMatrix(), k = 1 / j.k;
+    const p = m.transformPoint((x - j.def.pivot[0]) * k, (y - j.def.pivot[1]) * k); return { x: p.x, y: p.y, r: m.rotationNormalized ?? m.rotation };
   }
   /** Height the current reaction is adding, for shadows. */
   get air() { return this.lift - (this.c.y ?? 0); }
